@@ -1,0 +1,73 @@
+<x-filament-panels::page>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        },
+                        secondary: '#64748b',
+                        dark: '#0f172a',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* RESET FILAMENT LAYOUT */
+        .fi-sidebar, .fi-header, .fi-topbar, .fi-footer, nav.fi-topbar-nav { display: none !important; }
+        .fi-main-ctn, .fi-main { margin: 0 !important; padding: 0 !important; width: 100vw !important; max-width: 100vw !important; height: 100vh !important; }
+        body { overflow: hidden !important; background-color: #f1f5f9; }
+        
+        /* SCROLLBAR CUSTOM */
+        .custom-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+
+        [x-cloak] { display: none !important; }
+
+        /* Animation */
+        .animate-fade-in { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+
+    <div class="fixed inset-0 z-[50] flex h-screen w-screen bg-slate-100 font-sans text-slate-800"
+         x-data="{ 
+            mobileCartOpen: false,
+            paymentMethod: @entangle('paymentMethod'),
+            cashAmount: @entangle('cashReceived'),
+            isSplitBill: @entangle('isSplitBill'),
+            splitType: @entangle('splitType'),
+            selectedSplitItems: @entangle('selectedSplitItems'),
+            splitAmount: @entangle('splitAmount'),
+            remainingBalance: @entangle('remainingBalance'),
+            get amountToPay() {
+                if (!this.isSplitBill) return this.totalPrice;
+                if (this.splitType === 'item') {
+                    return this.selectedSplitItemsPrice;
+                }
+                return (parseFloat(this.splitAmount) || 0);
+            },
+            get selectedSplitItemsPrice() {
+                return @json($this->getSelectedItemsTotal());
+            },
+            totalPrice: @entangle('cartGrandTotalState'),
+            addCash(amount) { 
+                let current = parseFloat(this.cashAmount) || 0;
+                this.cashAmount = current + amount;
+            },
+            get change() {
+                let paid = parseFloat(this.cashAmount) || 0;
+                let diff = paid - this.amountToPay;
+                return Math.max(0, diff);
+            }
+         }">
